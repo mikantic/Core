@@ -1,26 +1,27 @@
 using System;
 using UnityEngine;
+
 namespace Core.Controls
 {
-    public abstract class Behavior : MonoBehaviour
+    public abstract class Command : MonoBehaviour, IBegin
     {
-        public abstract bool TryPerform();
-        public abstract void Iterate();
-        public virtual bool TryCancel()
-        {
-            Complete();
-            return true;
-        }
-        public event Action OnComplete;
-        public virtual void Complete() => OnComplete?.Invoke();
+        public abstract void Begin();
     }
 
-    public abstract class Behavior<T> : Behavior
+    public abstract class Command<T> : Command, IRead<T>
     {
-        public abstract bool TryPerform(T value);
-        public abstract void Iterate(T value);
-        public sealed override void Iterate() { }
-        public sealed override bool TryPerform() => false;
+        public Func<T> ReadValue { get; set; } = null;
     }
 
+    public abstract class Behavior : Command, IEnd
+    {
+        protected virtual void Awake() => enabled = false;
+        public override void Begin() => enabled = true;
+        public virtual void End() => enabled = false;
+    }
+
+    public abstract class Behavior<T> : Behavior, IRead<T>
+    {
+        public Func<T> ReadValue { get; set; } = null;
+    }
 }

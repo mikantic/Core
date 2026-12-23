@@ -61,5 +61,15 @@ namespace Core.Numerics
         {
             return (value % 360f + 360f) % 360f;
         }
+
+        public static float GetAngleAroundAxis(Vector3 positionA, Vector3 positionB, Vector3 positionC, Vector3 axis)
+        {
+            return Vector3.SignedAngle(positionA - positionB, positionC - positionB, axis);
+        }
+
+        public static Vector3 RotateDirection(Vector3 direction, Vector3 axis, float angle)
+        {
+            return Quaternion.AngleAxis(angle, axis) * direction;
+        }
     }
 }
